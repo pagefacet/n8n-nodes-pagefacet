@@ -1,0 +1,77 @@
+{
+  "name": "PageFacet — Competitor Pricing Screenshot & Content Diff",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 24 }]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  { json: { url: 'https://example.com/pricing', name: 'Example Competitor' } }\n];"
+      },
+      "id": "target-urls",
+      "name": "Competitor Pricing URLs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "operation": "screenshot",
+        "url": "={{ $json.url }}",
+        "viewports": ["desktop", "mobile"],
+        "fullPage": true,
+        "additionalOptions": {
+          "costBudget": "0.0070",
+          "fresh": true,
+          "privacy": "standard"
+        }
+      },
+      "id": "pagefacet-screenshot",
+      "name": "PageFacet Screenshot & Design",
+      "type": "n8n-nodes-pagefacet.pageFacet",
+      "typeVersion": 1,
+      "position": [680, 300],
+      "credentials": {
+        "pageFacetApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "PageFacet API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nreturn [{\n  json: {\n    url: item.finalUrl || item.url,\n    verdict: item.verdict,\n    contentSha256: item.contentSha256,\n    theme: item.design?.theme || 'unknown',\n    screenshots: item.screenshots || [],\n    chargedUsd: item.receipt?.charged_usd || '0.0000',\n    fetchedAt: item.fetchedAt\n  }\n}];"
+      },
+      "id": "extract-diff-snapshot",
+      "name": "Extract SHA-256 & Screenshot Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [920, 300]
+    }
+  ],
+  "connections": {
+    "Daily Schedule": {
+      "main": [[{ "node": "Competitor Pricing URLs", "type": "main", "index": 0 }]]
+    },
+    "Competitor Pricing URLs": {
+      "main": [[{ "node": "PageFacet Screenshot & Design", "type": "main", "index": 0 }]]
+    },
+    "PageFacet Screenshot & Design": {
+      "main": [[{ "node": "Extract SHA-256 & Screenshot Summary", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

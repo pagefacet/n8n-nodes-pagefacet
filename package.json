@@ -1,0 +1,57 @@
+{
+  "name": "n8n-nodes-pagefacet",
+  "version": "0.1.0",
+  "description": "Official n8n community node for PageFacet — Website Screenshot, Clean Markdown, ComputedDesign Tokens & Site Diagnostics API",
+  "keywords": [
+    "n8n-community-node-package",
+    "pagefacet",
+    "screenshot-api",
+    "url-to-markdown",
+    "design-tokens",
+    "web-rendering",
+    "site-check",
+    "ai-agents",
+    "rag",
+    "mcp"
+  ],
+  "license": "MIT",
+  "homepage": "https://pagefacet.dev/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pagefacet/n8n-nodes-pagefacet.git"
+  },
+  "bugs": {
+    "url": "https://github.com/pagefacet/n8n-nodes-pagefacet/issues"
+  },
+  "author": {
+    "name": "PageFacet",
+    "email": "support@pagefacet.dev",
+    "url": "https://pagefacet.dev"
+  },
+  "main": "dist/nodes/PageFacet/PageFacet.node.js",
+  "scripts": {
+    "build": "tsc && node -e \"const fs=require('fs'),p=require('path');fs.mkdirSync(p.join('dist','nodes','PageFacet'),{recursive:true});for(const f of ['pagefacet.svg','pagefacet.dark.svg'])fs.copyFileSync(p.join('nodes','PageFacet',f),p.join('dist','nodes','PageFacet',f));\"",
+    "dev": "tsc --watch",
+    "prepublishOnly": "npm run build"
+  },
+  "files": [
+    "dist",
+    "workflows"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/PageFacetApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/PageFacet/PageFacet.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "devDependencies": {
+    "n8n-workflow": "^1.80.0",
+    "typescript": "^5.8.2"
+  }
+}

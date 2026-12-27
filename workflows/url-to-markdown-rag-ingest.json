@@ -1,0 +1,117 @@
+{
+  "name": "PageFacet — URL to Clean Markdown RAG Ingest",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  { json: { url: 'https://pagefacet.dev/docs' } },\n  { json: { url: 'https://pagefacet.dev/pricing' } }\n];"
+      },
+      "id": "seed-urls",
+      "name": "Seed Documentation URLs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "operation": "siteCheck",
+        "url": "={{ $json.url }}",
+        "additionalOptions": {
+          "costBudget": "0.0010",
+          "fresh": false
+        }
+      },
+      "id": "pagefacet-site-check",
+      "name": "PageFacet Site Check",
+      "type": "n8n-nodes-pagefacet.pageFacet",
+      "typeVersion": 1,
+      "position": [660, 300],
+      "credentials": {
+        "pageFacetApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "PageFacet API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.verdict }}",
+              "operation": "equals",
+              "value2": "live"
+            }
+          ]
+        }
+      },
+      "id": "filter-live",
+      "name": "Only Live URLs",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [880, 300]
+    },
+    {
+      "parameters": {
+        "operation": "markdown",
+        "url": "={{ $json.finalUrl || $json.url }}",
+        "mode": "auto",
+        "additionalOptions": {
+          "costBudget": "0.0015",
+          "fresh": false,
+          "privacy": "standard"
+        }
+      },
+      "id": "pagefacet-markdown",
+      "name": "PageFacet Extract Markdown",
+      "type": "n8n-nodes-pagefacet.pageFacet",
+      "typeVersion": 1,
+      "position": [1100, 260],
+      "credentials": {
+        "pageFacetApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "PageFacet API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((entry) => {\n  const d = entry.json;\n  return {\n    json: {\n      url: d.canonicalUrl || d.finalUrl || d.url,\n      title: d.metadata?.title || null,\n      contentSha256: d.contentSha256,\n      markdown: d.markdown,\n      chargedUsd: d.receipt?.charged_usd || '0.0000'\n    }\n  };\n});"
+      },
+      "id": "prepare-rag-chunks",
+      "name": "Prepare RAG Document Record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 260]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Seed Documentation URLs", "type": "main", "index": 0 }]]
+    },
+    "Seed Documentation URLs": {
+      "main": [[{ "node": "PageFacet Site Check", "type": "main", "index": 0 }]]
+    },
+    "PageFacet Site Check": {
+      "main": [[{ "node": "Only Live URLs", "type": "main", "index": 0 }]]
+    },
+    "Only Live URLs": {
+      "main": [[{ "node": "PageFacet Extract Markdown", "type": "main", "index": 0 }]]
+    },
+    "PageFacet Extract Markdown": {
+      "main": [[{ "node": "Prepare RAG Document Record", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
